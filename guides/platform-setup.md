@@ -9,7 +9,7 @@ The native build scripts use [mise](https://mise.jdx.dev/) with Erlang/OTP 28
 and Elixir 1.19. Install the toolchain used by the templates:
 
 ```sh
-mise install erlang@28.3.1
+mise install erlang@28.5.0.9
 mise install elixir@1.19.5-otp-28
 ```
 
