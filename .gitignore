@@ -1,0 +1,5 @@
+/_build/
+/*.ez
+/deps/
+/doc/
+/desktop_new-*.tar
