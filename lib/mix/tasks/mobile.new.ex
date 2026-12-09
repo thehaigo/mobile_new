@@ -1,23 +1,23 @@
-defmodule Mix.Tasks.Desktop.New do
-  @shortdoc "Create a Phoenix app scaffold for ElixirDesktop"
+defmodule Mix.Tasks.Mobile.New do
+  @shortdoc "Create a Phoenix app scaffold for elixir-mobile"
   @moduledoc """
-  Create an ElixirDesktop app from any directory.
+  Create an elixir-mobile app from any directory.
 
   Install Hex and the Phoenix generator before first use.
 
-      mix desktop.new PATH [--os both|android|ios] [--database sqlite|none|turso]
-        [--desktop-setup-path PATH] [--turso-ex-path PATH] [--no-mailer] [--no-dashboard]
+      mix mobile.new PATH [--os both|android|ios] [--database sqlite|none|turso]
+        [--mobile-setup-path PATH] [--turso-ex-path PATH] [--no-mailer] [--no-dashboard]
 
   The first run may download the pinned generator and its dependencies.
   The generated application's dependencies and native build are separate.
   """
   use Mix.Task
 
-  @generator_tag "desktop_setup-v0.2.0"
+  @generator_tag "mobile_setup-v0.2.0"
   @switches [
     os: :string,
     database: :string,
-    desktop_setup_path: :string,
+    mobile_setup_path: :string,
     turso_ex_path: :string,
     no_mailer: :boolean,
     no_dashboard: :boolean
@@ -33,13 +33,13 @@ defmodule Mix.Tasks.Desktop.New do
 
   source =
     if path == "" do
-      [github: "thehaigo/desktop_setup", tag: tag]
+      [github: "thehaigo/mobile_setup", tag: tag]
     else
       [path: path]
     end
 
-  Mix.install([{:desktop_setup, source}])
-  Mix.Tasks.Desktop.New.run_from_archive(args, if(path == "", do: tag))
+  Mix.install([{:mobile_setup, source}])
+  Mix.Tasks.Mobile.New.run_from_archive(args, if(path == "", do: tag))
   """
 
   @impl Mix.Task
@@ -49,7 +49,7 @@ defmodule Mix.Tasks.Desktop.New do
     {options, positional, invalid} = OptionParser.parse(args, strict: @switches)
 
     unless invalid == [] and length(positional) == 1 do
-      Mix.raise("Expected a project path and supported options. See mix help desktop.new.")
+      Mix.raise("Expected a project path and supported options. See mix help mobile.new.")
     end
 
     unless Mix.Task.get("phx.new") do
@@ -57,7 +57,7 @@ defmodule Mix.Tasks.Desktop.New do
     end
 
     path =
-      case Keyword.get(options, :desktop_setup_path) do
+      case Keyword.get(options, :mobile_setup_path) do
         nil ->
           ""
 
@@ -65,7 +65,7 @@ defmodule Mix.Tasks.Desktop.New do
           path = Path.expand(value)
 
           unless File.regular?(Path.join(path, "mix.exs")) do
-            Mix.raise("--desktop-setup-path must point to a checkout with a mix.exs file.")
+            Mix.raise("--mobile-setup-path must point to a checkout with a mix.exs file.")
           end
 
           path
@@ -83,7 +83,7 @@ defmodule Mix.Tasks.Desktop.New do
            into: IO.stream(:stdio, :line)
          ) do
       {_, 0} -> :ok
-      {_, status} -> Mix.raise("desktop.new generator exited with status #{status}.")
+      {_, status} -> Mix.raise("mobile.new generator exited with status #{status}.")
     end
   end
 end

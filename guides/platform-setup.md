@@ -1,6 +1,6 @@
 # Platform setup
 
-Use this guide after generating an app with `mix desktop.new`. Run the
+Use this guide after generating an app with `mix mobile.new`. Run the
 commands from the generated app's root unless otherwise noted.
 
 ## Common toolchain
@@ -28,12 +28,12 @@ project targets iOS 17.4 or later.
 
 ```sh
 brew install xcodegen carthage
-mix desktop.setup.ios
+mix mobile.setup.ios
 open native/ios/SampleApp.xcodeproj
 ```
 
-Replace `SampleApp` with your generated app's module name. `desktop.new`
-creates the iOS scaffold; `mix desktop.setup.ios` generates the Xcode project and
+Replace `SampleApp` with your generated app's module name. `mobile.new`
+creates the iOS scaffold; `mix mobile.setup.ios` generates the Xcode project and
 prepares native dependencies. In Xcode, select an iOS Simulator and run the app.
 To run on a physical device, configure a signing team and a bundle identifier in Xcode.
 
@@ -42,8 +42,8 @@ To run on a physical device, configure a signing team and a bundle identifier in
 On macOS or Linux, install Android Studio with Android SDK 36, the NDK and
 CMake 3.22.1. Use Java 17. Open `native/android` as a project in Android Studio,
 let Gradle sync, select an emulator or a connected device, and run the app.
-`desktop.new` already generated the Android project; there is no need to run
-`mix desktop.setup.android` a second time.
+`mobile.new` already generated the Android project; there is no need to run
+`mix mobile.setup.android` a second time.
 
 If Android Studio cannot find `mix` or the SDK, check the generated build
 scripts and the IDE's toolchain settings. Run `./app/run_mix` from
