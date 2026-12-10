@@ -4,7 +4,7 @@ defmodule MobileNew.MixProject do
   def project do
     [
       app: :mobile_new,
-      version: "0.1.0",
+      version: "0.1.1",
       elixir: "~> 1.16",
       description: "elixir-mobile Phoenix project generator for iOS and Android",
       deps: [{:ex_doc, "~> 0.40.5", only: :dev, runtime: false}],

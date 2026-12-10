@@ -43,7 +43,8 @@ mix mobile.new android_sample --os android --database none
 - `--database`: `sqlite` (default), `none` (no Ecto), or `turso`.
   Turso is iOS-only and requires `--turso-ex-path PATH` to a local TursoEx
   checkout and a matching native runtime.
-- `--no-mailer` and `--no-dashboard`: omit those optional Phoenix components.
+- `--mailer`: include the Phoenix mailer. The default is `--no-mailer`.
+- `--no-dashboard`: omit Phoenix LiveDashboard, which is included by default.
 - `--mobile-setup-path PATH`: use a local MobileSetup checkout instead of the
   pinned Git tag. This also makes the generated app use that local checkout
   as its development dependency. Use only a checkout you trust.

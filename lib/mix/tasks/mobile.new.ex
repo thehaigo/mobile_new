@@ -6,10 +6,11 @@ defmodule Mix.Tasks.Mobile.New do
   Install Hex and the Phoenix generator before first use.
 
       mix mobile.new PATH [--os both|android|ios] [--database sqlite|none|turso]
-        [--mobile-setup-path PATH] [--turso-ex-path PATH] [--no-mailer] [--no-dashboard]
+        [--mobile-setup-path PATH] [--turso-ex-path PATH] [--mailer | --no-mailer] [--no-dashboard]
 
   The first run may download the pinned generator and its dependencies.
   The generated application's dependencies and native build are separate.
+  Mailer generation is off by default; use `--mailer` to enable it.
   """
   use Mix.Task
 
@@ -19,7 +20,7 @@ defmodule Mix.Tasks.Mobile.New do
     database: :string,
     mobile_setup_path: :string,
     turso_ex_path: :string,
-    no_mailer: :boolean,
+    mailer: :boolean,
     no_dashboard: :boolean
   ]
 
@@ -75,7 +76,20 @@ defmodule Mix.Tasks.Mobile.New do
     env = [{"PATH", Path.dirname(elixir) <> ":" <> System.get_env("PATH", "")}]
 
     archive_ebin = __MODULE__ |> :code.which() |> Path.dirname()
-    argv = ["-e", @bootstrap, "--", archive_ebin, @generator_tag, path | args]
+    # The pinned generator enables mail by default and accepts --no-mailer to omit it.
+    mailer_args = if Keyword.get(options, :mailer, false), do: [], else: ["--no-mailer"]
+
+    generator_args =
+      positional ++ OptionParser.to_argv(Keyword.delete(options, :mailer), @switches)
+
+    argv = [
+      "-e",
+      @bootstrap,
+      "--",
+      archive_ebin,
+      @generator_tag,
+      path | generator_args ++ mailer_args
+    ]
 
     case System.cmd(elixir, argv,
            env: env,
