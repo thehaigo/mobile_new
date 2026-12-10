@@ -28,7 +28,7 @@ project targets iOS 17.4 or later.
 
 ```sh
 brew install xcodegen carthage
-mix mobile.setup.ios
+mix mobile.setup.ios --runtime-catalog /path/to/.mobile-runtime-catalog.json
 open native/ios/SampleApp.xcodeproj
 ```
 
@@ -40,10 +40,17 @@ To run on a physical device, configure a signing team and a bundle identifier in
 ## Android
 
 On macOS or Linux, install Android Studio with Android SDK 36, the NDK and
-CMake 3.22.1. Use Java 17. Open `native/android` as a project in Android Studio,
-let Gradle sync, select an emulator or a connected device, and run the app.
-`mobile.new` already generated the Android project; there is no need to run
-`mix mobile.setup.android` a second time.
+CMake 3.22.1. Use Java 17. Stage the native runtime before opening Android Studio:
+
+```sh
+mix mobile.setup.android --runtime-catalog /path/to/.mobile-runtime-catalog.json
+```
+
+Then open `native/android`, let Gradle sync, and run on an emulator or device.
+Both setup commands read an app-owned `.mobile-runtime-catalog.json` without a
+flag. Use a catalog supplied with your verified runtime assets; for a local
+bundle add `--runtime-source /path/to/runtime-assets`. The selected database
+profile chooses the optional NIF. Native binaries are not part of the Hex package.
 
 If Android Studio cannot find `mix` or the SDK, check the generated build
 scripts and the IDE's toolchain settings. Run `./app/run_mix` from
