@@ -13,7 +13,9 @@ mise install erlang@28.5.0.9
 mise install elixir@1.19.5-otp-28
 ```
 
-Make sure `mise` is available in your shell, then fetch the generated project's
+Make sure `mise` is available in your shell. The host Erlang installation also
+needs the `:wx` application for host-side compilation, even though the mobile
+apps do not use the desktop wxWidgets UI. Then fetch the generated project's
 dependencies:
 
 ```sh
