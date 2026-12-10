@@ -13,7 +13,7 @@ defmodule MobileNew.MixProject do
         extras: ["README.md", "guides/platform-setup.md"]
       ],
       package: [
-        files: ~w(lib guides mix.exs README.md),
+        files: ~w(lib guides mix.exs README.md LICENSE),
         licenses: ["MIT"],
         links: %{
           "GitHub" => "https://github.com/thehaigo/mobile_new",

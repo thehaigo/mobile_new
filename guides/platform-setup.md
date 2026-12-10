@@ -21,6 +21,21 @@ mix deps.get
 mix format
 ```
 
+## Download the runtime catalog
+
+From the generated app directory, download the catalog for OTP 28.5.0.9:
+
+```sh
+curl --fail --location --proto '=https' --proto-redir '=https' \
+  --output .mobile-runtime-catalog.json \
+  https://github.com/thehaigo/mobile_setup/releases/download/mobile_setup-v0.2.0/mobile-runtime-catalog.json
+```
+
+The setup tasks use curl 8.4 or later and verify each asset against the
+catalog's SHA-256 and size. See the [runtime release](https://github.com/thehaigo/mobile_setup/releases/tag/mobile_setup-v0.2.0)
+for license texts and checksums. This release provides the no-database and
+SQLite profiles; Turso requires a separate compatible runtime.
+
 ## iOS
 
 On macOS, install Xcode (16 or later), XcodeGen and Carthage. The generated
@@ -28,7 +43,7 @@ project targets iOS 17.4 or later.
 
 ```sh
 brew install xcodegen carthage
-mix mobile.setup.ios --runtime-catalog /path/to/.mobile-runtime-catalog.json
+mix mobile.setup.ios
 open native/ios/SampleApp.xcodeproj
 ```
 
@@ -43,14 +58,13 @@ On macOS or Linux, install Android Studio with Android SDK 36, the NDK and
 CMake 3.22.1. Use Java 17. Stage the native runtime before opening Android Studio:
 
 ```sh
-mix mobile.setup.android --runtime-catalog /path/to/.mobile-runtime-catalog.json
+mix mobile.setup.android
 ```
 
 Then open `native/android`, let Gradle sync, and run on an emulator or device.
-Both setup commands read an app-owned `.mobile-runtime-catalog.json` without a
-flag. Use a catalog supplied with your verified runtime assets; for a local
-bundle add `--runtime-source /path/to/runtime-assets`. The selected database
-profile chooses the optional NIF. Native binaries are not part of the Hex package.
+Both setup commands read the catalog from the app root. For a local bundle,
+add `--runtime-source /path/to/runtime-assets`. The selected database profile
+chooses the optional NIF. Native binaries are not part of the Hex package.
 
 If Android Studio cannot find `mix` or the SDK, check the generated build
 scripts and the IDE's toolchain settings. Run `./app/run_mix` from
