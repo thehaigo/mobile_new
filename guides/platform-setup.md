@@ -1,7 +1,11 @@
 # Platform setup
 
-Use this guide after generating an app with `mix mobile.new`. Run the
-commands from the generated app's root unless otherwise noted.
+`mix mobile.new` fetches dependencies, runs the formatter and sets up the
+requested native projects by default. For iOS, install Xcode and XcodeGen
+before generating if you want Xcode project creation to run automatically.
+Use the manual commands here when generating with `--no-setup` or after a
+deferred setup; skip steps already completed. Run them from the generated app's
+root unless otherwise noted.
 
 ## Common toolchain
 
@@ -23,24 +27,18 @@ mix deps.get
 mix format
 ```
 
-## Download the runtime catalog
+## Native runtime
 
-If the generated native `.tool-versions` pins OTP 28.5.0.9, download
-the compatible catalog from the generated app directory:
+MobileSetup 0.2.2 or later uses the pinned
+[runtime release](https://github.com/thehaigo/mobile_setup/releases/tag/mobile_setup-v0.2.0)
+by default for compatible SQLite and no-database templates. Each setup task
+fetches its own platform artifacts and verifies size and SHA-256; you do not
+need to download a catalog separately for the default setup.
 
-```sh
-curl --fail --location --proto '=https' --proto-redir '=https' \
-  --output .mobile-runtime-catalog.json \
-  https://github.com/thehaigo/mobile_setup/releases/download/mobile_setup-v0.2.0/mobile-runtime-catalog.json
-```
-
-The setup tasks use curl 8.4 or later and verify each asset against the
-catalog's SHA-256 and size. See the [runtime release](https://github.com/thehaigo/mobile_setup/releases/tag/mobile_setup-v0.2.0)
-for license texts and checksums. This release provides the no-database and
-SQLite profiles; Turso requires a separate compatible runtime. The SwiftPM
-template in MobileSetup 0.2.1 reuses these runtime assets. If a later template
-pins a different OTP version, follow the documentation for its selected Git tag
-and use the matching runtime catalog.
+A different toolchain or Turso requires a matching runtime. Pass
+`--runtime-catalog PATH` to the relevant setup task to override the default;
+you can add `--runtime-source DIR` to use local assets. Older projects pinned
+to MobileSetup 0.2.1 require an explicit or project-root catalog.
 
 ## iOS
 
@@ -69,7 +67,7 @@ mix mobile.setup.android
 ```
 
 Then open `native/android`, let Gradle sync, and run on an emulator or device.
-Both setup commands read the catalog from the app root. For a local bundle,
+Both setup commands accept a project-root catalog as an override. For a local bundle,
 add `--runtime-source /path/to/runtime-assets`. The selected database profile
 chooses the optional NIF. Native binaries are not part of the Hex package.
 

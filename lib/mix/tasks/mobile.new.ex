@@ -1,5 +1,5 @@
 defmodule Mix.Tasks.Mobile.New do
-  @shortdoc "Create a Phoenix app scaffold for elixir-mobile"
+  @shortdoc "Create and set up a Phoenix app for elixir-mobile"
   @moduledoc """
   Create an elixir-mobile app from any directory.
 
@@ -7,14 +7,19 @@ defmodule Mix.Tasks.Mobile.New do
 
       mix mobile.new PATH [--os both|android|ios] [--database sqlite|none|turso]
         [--mobile-setup-path PATH] [--turso-ex-path PATH] [--mailer | --no-mailer] [--no-dashboard]
+        [--no-setup] [--runtime-catalog PATH] [--runtime-source DIR]
 
   New projects use the latest stable MobileSetup tag and keep that tag in mix.exs.
-  The generated application's dependencies and native build are separate.
+  After generating, the task fetches dependencies, formats the project and runs
+  the selected native setup tasks. Use `--no-setup` for generation only.
+  It does not build or run a native app, run migrations, or build web assets.
+  A custom verified catalog can be passed with `--runtime-catalog PATH`; an
+  offline asset directory can also be passed with `--runtime-source DIR`.
   Mailer generation is off by default; use `--mailer` to enable it.
   """
   use Mix.Task
 
-  alias MobileNew.SetupTag
+  alias MobileNew.{ProjectSetup, SetupTag}
 
   @switches [
     os: :string,
@@ -22,7 +27,10 @@ defmodule Mix.Tasks.Mobile.New do
     mobile_setup_path: :string,
     turso_ex_path: :string,
     mailer: :boolean,
-    no_dashboard: :boolean
+    no_dashboard: :boolean,
+    setup: :boolean,
+    runtime_catalog: :string,
+    runtime_source: :string
   ]
 
   # Use a separate Elixir process so the archive does not shadow the real task
@@ -41,7 +49,14 @@ defmodule Mix.Tasks.Mobile.New do
     end
 
   Mix.install([{:mobile_setup, source}])
-  Mix.Tasks.Mobile.New.run_from_archive(args, if(path == "", do: tag))
+
+  # Another installed MobileNew archive may expose the same task name.
+  task = Mix.Tasks.Mobile.New
+  beam = Application.app_dir(:mobile_setup, "ebin/Elixir.Mix.Tasks.Mobile.New")
+  :code.purge(task)
+  :code.delete(task)
+  {:module, ^task} = :code.load_abs(String.to_charlist(beam))
+  task.run_from_archive(args, if(path == "", do: tag))
   """
 
   @impl Mix.Task
@@ -57,6 +72,15 @@ defmodule Mix.Tasks.Mobile.New do
     unless Mix.Task.get("phx.new") do
       Mix.raise("Install the Phoenix generator first: mix archive.install hex phx_new")
     end
+
+    [target] = positional
+    root = Path.expand(target)
+    {setup_options, options} = Keyword.split(options, [:setup, :runtime_catalog, :runtime_source])
+
+    setup_options =
+      setup_options
+      |> Keyword.merge(Keyword.take(options, [:os, :database]))
+      |> ProjectSetup.resolve_options!()
 
     path =
       case Keyword.get(options, :mobile_setup_path) do
@@ -74,7 +98,19 @@ defmodule Mix.Tasks.Mobile.New do
       end
 
     elixir = Path.expand("../../bin/elixir", Application.app_dir(:elixir))
-    env = [{"PATH", Path.dirname(elixir) <> ":" <> System.get_env("PATH", "")}]
+    mix = Path.join(Path.dirname(elixir), "mix")
+
+    env =
+      [
+        {"PATH", Path.dirname(elixir) <> ":" <> System.get_env("PATH", "")},
+        {"MIX_ENV", "dev"},
+        {"MIX_TARGET", nil},
+        {"MIX_EXS", nil},
+        {"MIX_BUILD_PATH", nil},
+        {"MIX_BUILD_ROOT", nil},
+        {"MIX_DEPS_PATH", nil},
+        {"MIX_LOCKFILE", nil}
+      ]
 
     archive_ebin = __MODULE__ |> :code.which() |> Path.dirname()
     # The pinned generator enables mail by default and accepts --no-mailer to omit it.
@@ -99,8 +135,21 @@ defmodule Mix.Tasks.Mobile.New do
            stderr_to_stdout: true,
            into: IO.stream(:stdio, :line)
          ) do
-      {_, 0} -> :ok
-      {_, status} -> Mix.raise("mobile.new generator exited with status #{status}.")
+      {_, 0} ->
+        ProjectSetup.run!(root, setup_options, fn cwd, args ->
+          {_, status} =
+            System.cmd(elixir, [mix | args],
+              cd: cwd,
+              env: env,
+              stderr_to_stdout: true,
+              into: IO.stream(:stdio, :line)
+            )
+
+          status
+        end)
+
+      {_, status} ->
+        Mix.raise("mobile.new generator exited with status #{status}.")
     end
   end
 end

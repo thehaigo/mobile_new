@@ -3,3 +3,6 @@
 /deps/
 /doc/
 /mobile_new-*.tar
+
+# Temporary test projects and runtime cache checks.
+/tmp/

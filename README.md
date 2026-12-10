@@ -12,8 +12,13 @@ contain the native runtimes.
   for the full toolchain and first-run steps.
 - Install Hex and the Phoenix generator (`phx_new`). If your Phoenix generator
   is older, some optional flags may not be available.
+- Native runtime downloads require curl 8.4 or newer. For automatic iOS setup,
+  have Xcode and XcodeGen installed.
 
-## Install from Hex (after publication)
+## Install from Hex
+
+Hex version 0.1.2 generates the scaffold only. To try automatic setup before
+it is available in Hex, use the source installation below.
 
 Run these commands from a directory outside any Mix project:
 
@@ -23,14 +28,14 @@ mix archive.install hex phx_new
 mix archive.install hex mobile_new
 mix mobile.new sample_app --os both --database sqlite
 cd sample_app
-mix deps.get
-mix format
 ```
 
 Choose a new directory whose final name is lowercase snake_case. The generator
-never overwrites an existing directory. It creates the source and templates;
-it does not fetch the new app's dependencies or build native binaries. Follow
-[Platform setup](guides/platform-setup.md) to launch it in Xcode or Android Studio.
+never overwrites an existing directory. It runs `mix deps.get`, `mix format`
+and the selected `mix mobile.setup.ios` / `mix mobile.setup.android` tasks in
+the new project. It does not run migrations, build web assets, build a native
+binary or launch the app. Follow [Platform setup](guides/platform-setup.md) to
+launch it in Xcode or Android Studio.
 
 ## Choose a target and database
 
@@ -47,11 +52,19 @@ mix mobile.new android_sample --os android --database none
 - `--no-dashboard`: omit Phoenix LiveDashboard, which is included by default.
 - `--mobile-setup-path PATH`: use a local MobileSetup checkout instead of the
   latest stable Git tag. This also makes the generated app use that local checkout
-  as its development dependency. Use only a checkout you trust.
+  as its development dependency. Use only a compatible checkout you trust.
+- `--no-setup`: stop after generating the scaffold instead of fetching
+  dependencies, formatting or running native setup.
+- `--runtime-catalog PATH`: use a matching custom catalog instead of the
+  bundled SQLite/no-database catalog. Pass `--runtime-source DIR` for offline assets.
 
 For each new app, MobileNew looks up the latest stable `mobile_setup-v*` tag
-from GitHub (0.2.1 or newer). The generated `mix.exs` keeps the selected tag
+from GitHub (0.2.2 or newer). The generated `mix.exs` keeps the selected tag
 so an existing app never changes generators automatically.
+
+Automatic iOS setup requires macOS and XcodeGen. For Turso, it also requires a
+compatible custom catalog; without one, generation, dependency fetching and
+formatting still run and native setup is deferred.
 
 Run `mix help mobile.new` for the command syntax. To convert an existing
 Phoenix app, add MobileSetup as a development dependency and run
@@ -59,10 +72,9 @@ Phoenix app, add MobileSetup as a development dependency and run
 
 ## Build and test locally
 
-From the `mobile_new` project root, with a sibling `mobile_setup` checkout:
+From the `mobile_new` project root:
 
 ```sh
-setup_repo="$(cd ../mobile_setup && pwd -P)"
 scratch="$(mktemp -d)"
 export MIX_HOME="$scratch/mix"
 export MIX_ARCHIVES="$MIX_HOME/archives" MIX_INSTALL_DIR="$scratch/installs"
@@ -71,7 +83,7 @@ mix archive.install hex phx_new --force
 MIX_ENV=prod mix archive.build -o "$scratch/mobile_new.ez"
 cd "$scratch"
 mix archive.install ./mobile_new.ez --force
-mix mobile.new sample_app --mobile-setup-path "$setup_repo"
+mix mobile.new sample_app --os both --database sqlite
 ```
 
 ## Build these docs

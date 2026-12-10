@@ -4,7 +4,7 @@ defmodule MobileNew.SetupTag do
   @remote "https://github.com/thehaigo/mobile_setup.git"
   @tag_prefix "mobile_setup-v"
   @ref_prefix "refs/tags/" <> @tag_prefix
-  @minimum Version.parse!("0.2.1")
+  @minimum Version.parse!("0.2.2")
 
   def latest! do
     git =
@@ -18,7 +18,7 @@ defmodule MobileNew.SetupTag do
       {refs, 0} ->
         latest_stable_tag(refs) ||
           Mix.raise(
-            "No compatible stable MobileSetup tag was found on GitHub (expected 0.2.1 or newer)."
+            "No compatible stable MobileSetup tag was found on GitHub (expected 0.2.2 or newer)."
           )
 
       {_output, status} ->
