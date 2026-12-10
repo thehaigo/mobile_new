@@ -72,6 +72,29 @@ If Android Studio cannot find `mix` or the SDK, check the generated build
 scripts and the IDE's toolchain settings. Run `./app/run_mix` from
 `native/android` to diagnose the Elixir release step separately.
 
+## If the standalone Tailwind binary fails on macOS
+
+If `mix tailwind` is killed (for example, exit 137), use the npm CLI rather
+than re-signing the standalone download. With a supported Node.js release,
+install the version set in the generated project's Tailwind config. For
+Tailwind 4.3.0:
+
+```sh
+npm --prefix assets install --save-dev --save-exact tailwindcss@4.3.0 @tailwindcss/cli@4.3.0
+```
+
+Add this to `config/config.exs`:
+
+```elixir
+config :tailwind, path: Path.expand("../assets/node_modules/.bin/tailwindcss", __DIR__)
+```
+
+If the generated `assets/css/app.css` uses extensionless DaisyUI Git bundle
+paths, change its plugin imports to the existing ESM bundles:
+`daisyui/packages/bundle/daisyui.mjs` and
+`daisyui/packages/bundle/daisyui-theme.mjs` (all occurrences). Keep the theme
+options in place. Make Node.js available to the native build, then retry.
+
 ## Verify the first launch
 
 The app should display its Phoenix page in a native WebView. If it builds but
