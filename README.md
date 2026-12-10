@@ -17,9 +17,6 @@ contain the native runtimes.
 
 ## Install from Hex
 
-Hex version 0.1.2 generates the scaffold only. To try automatic setup before
-it is available in Hex, use the source installation below.
-
 Run these commands from a directory outside any Mix project:
 
 ```sh
@@ -34,8 +31,9 @@ Choose a new directory whose final name is lowercase snake_case. The generator
 never overwrites an existing directory. It runs `mix deps.get`, `mix format`
 and the selected `mix mobile.setup.ios` / `mix mobile.setup.android` tasks in
 the new project. It does not run migrations, build web assets, build a native
-binary or launch the app. Follow [Platform setup](guides/platform-setup.md) to
-launch it in Xcode or Android Studio.
+binary or launch the app. On macOS, use `mix mobile.open.ios` or
+`mix mobile.open.android` from the app root to open the IDE. Follow
+[Platform setup](guides/platform-setup.md) to build and launch the app.
 
 ## Choose a target and database
 
@@ -59,7 +57,7 @@ mix mobile.new android_sample --os android --database none
   bundled SQLite/no-database catalog. Pass `--runtime-source DIR` for offline assets.
 
 For each new app, MobileNew looks up the latest stable `mobile_setup-v*` tag
-from GitHub (0.2.2 or newer). The generated `mix.exs` keeps the selected tag
+from GitHub (0.2.3 or newer). The generated `mix.exs` keeps the selected tag
 so an existing app never changes generators automatically.
 
 Automatic iOS setup requires macOS and XcodeGen. For Turso, it also requires a

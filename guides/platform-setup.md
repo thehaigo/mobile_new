@@ -48,10 +48,10 @@ targets iOS 17.4 or later and uses Swift Package Manager for ZIPFoundation.
 ```sh
 brew install xcodegen
 mix mobile.setup.ios
-open native/ios/SampleApp.xcodeproj
+mix mobile.open.ios
 ```
 
-Replace `SampleApp` with your generated app's module name. `mobile.new`
+`mix mobile.open.ios` opens Xcode without building or launching the app. `mobile.new`
 creates the iOS scaffold; `mix mobile.setup.ios` generates the Xcode project and
 stages the native runtime. Xcode resolves ZIPFoundation when you open or build
 the project. Select an iOS Simulator in Xcode and run the app.
@@ -66,7 +66,8 @@ CMake 3.22.1. Use Java 17. Stage the native runtime before opening Android Studi
 mix mobile.setup.android
 ```
 
-Then open `native/android`, let Gradle sync, and run on an emulator or device.
+On macOS, run `mix mobile.open.android`; on Linux, open `native/android`
+manually in Android Studio. Let Gradle sync and run on an emulator or device.
 Both setup commands accept a project-root catalog as an override. For a local bundle,
 add `--runtime-source /path/to/runtime-assets`. The selected database profile
 chooses the optional NIF. Native binaries are not part of the Hex package.
