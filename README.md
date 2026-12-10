@@ -46,8 +46,12 @@ mix mobile.new android_sample --os android --database none
 - `--mailer`: include the Phoenix mailer. The default is `--no-mailer`.
 - `--no-dashboard`: omit Phoenix LiveDashboard, which is included by default.
 - `--mobile-setup-path PATH`: use a local MobileSetup checkout instead of the
-  pinned Git tag. This also makes the generated app use that local checkout
+  latest stable Git tag. This also makes the generated app use that local checkout
   as its development dependency. Use only a checkout you trust.
+
+For each new app, MobileNew looks up the latest stable `mobile_setup-v*` tag
+from GitHub (0.2.1 or newer). The generated `mix.exs` keeps the selected tag
+so an existing app never changes generators automatically.
 
 Run `mix help mobile.new` for the command syntax. To convert an existing
 Phoenix app, add MobileSetup as a development dependency and run
@@ -84,9 +88,9 @@ required to install or use the archive.
 
 ## Release order
 
-1. Publish the matching source at `thehaigo/mobile_setup` and create the Git tag named by
-   `@generator_tag` in the archive task. The default generator and the
-   generated project's MobileSetup dependency use that same tag.
+1. Tag the matching source at `thehaigo/mobile_setup` with a stable
+   `mobile_setup-v<version>` tag. The generator selects the latest eligible
+   tag, and the generated project keeps that same tag.
 2. Build and install the archive in a clean Mix home. Run `mix mobile.new`
    from outside any Mix project without the local override. Verify that a
    generated app builds and launches on each supported platform.

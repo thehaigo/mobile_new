@@ -25,7 +25,8 @@ mix format
 
 ## Download the runtime catalog
 
-From the generated app directory, download the catalog for OTP 28.5.0.9:
+If the generated native `.tool-versions` pins OTP 28.5.0.9, download
+the compatible catalog from the generated app directory:
 
 ```sh
 curl --fail --location --proto '=https' --proto-redir '=https' \
@@ -36,22 +37,26 @@ curl --fail --location --proto '=https' --proto-redir '=https' \
 The setup tasks use curl 8.4 or later and verify each asset against the
 catalog's SHA-256 and size. See the [runtime release](https://github.com/thehaigo/mobile_setup/releases/tag/mobile_setup-v0.2.0)
 for license texts and checksums. This release provides the no-database and
-SQLite profiles; Turso requires a separate compatible runtime.
+SQLite profiles; Turso requires a separate compatible runtime. The SwiftPM
+template in MobileSetup 0.2.1 reuses these runtime assets. If a later template
+pins a different OTP version, follow the documentation for its selected Git tag
+and use the matching runtime catalog.
 
 ## iOS
 
-On macOS, install Xcode (16 or later), XcodeGen and Carthage. The generated
-project targets iOS 17.4 or later.
+On macOS, install Xcode (16 or later) and XcodeGen. The generated project
+targets iOS 17.4 or later and uses Swift Package Manager for ZIPFoundation.
 
 ```sh
-brew install xcodegen carthage
+brew install xcodegen
 mix mobile.setup.ios
 open native/ios/SampleApp.xcodeproj
 ```
 
 Replace `SampleApp` with your generated app's module name. `mobile.new`
 creates the iOS scaffold; `mix mobile.setup.ios` generates the Xcode project and
-prepares native dependencies. In Xcode, select an iOS Simulator and run the app.
+stages the native runtime. Xcode resolves ZIPFoundation when you open or build
+the project. Select an iOS Simulator in Xcode and run the app.
 To run on a physical device, configure a signing team and a bundle identifier in Xcode.
 
 ## Android

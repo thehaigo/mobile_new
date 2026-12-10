@@ -8,13 +8,14 @@ defmodule Mix.Tasks.Mobile.New do
       mix mobile.new PATH [--os both|android|ios] [--database sqlite|none|turso]
         [--mobile-setup-path PATH] [--turso-ex-path PATH] [--mailer | --no-mailer] [--no-dashboard]
 
-  The first run may download the pinned generator and its dependencies.
+  New projects use the latest stable MobileSetup tag and keep that tag in mix.exs.
   The generated application's dependencies and native build are separate.
   Mailer generation is off by default; use `--mailer` to enable it.
   """
   use Mix.Task
 
-  @generator_tag "mobile_setup-v0.2.0"
+  alias MobileNew.SetupTag
+
   @switches [
     os: :string,
     database: :string,
@@ -82,12 +83,14 @@ defmodule Mix.Tasks.Mobile.New do
     generator_args =
       positional ++ OptionParser.to_argv(Keyword.delete(options, :mailer), @switches)
 
+    tag = if path == "", do: SetupTag.latest!(), else: ""
+
     argv = [
       "-e",
       @bootstrap,
       "--",
       archive_ebin,
-      @generator_tag,
+      tag,
       path | generator_args ++ mailer_args
     ]
 
